@@ -14,9 +14,7 @@
       if (!this.enabled) return null;
       if (!this.ctx) {
         const AudioCtx = global.AudioContext || global.webkitAudioContext;
-        if (AudioCtx) {
-          this.ctx = new AudioCtx();
-        }
+        if (AudioCtx) this.ctx = new AudioCtx();
       }
       if (this.ctx && this.ctx.state === 'suspended') {
         this.ctx.resume().catch(() => {});
@@ -32,24 +30,21 @@
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = 'triangle';
-        osc.frequency.setValueAtTime(520 * pitchMultiplier, now);
-        osc.frequency.exponentialRampToValueAtTime(180, now + 0.035);
+        osc.frequency.setValueAtTime(540 * pitchMultiplier, now);
+        osc.frequency.exponentialRampToValueAtTime(190, now + 0.035);
         gain.gain.setValueAtTime(0.08, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.038);
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start(now);
         osc.stop(now + 0.04);
-      } catch (_err) {
-        // Ignore audio errors
-      }
+      } catch (_err) {}
     }
 
     win() {
       const ctx = this.ensureContext();
       if (!ctx) return;
-      const notes = [523.25, 659.25, 783.99, 1046.5];
-      notes.forEach((freq, idx) => {
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
         try {
           const start = ctx.currentTime + idx * 0.075;
           const osc = ctx.createOscillator();
@@ -62,9 +57,7 @@
           gain.connect(ctx.destination);
           osc.start(start);
           osc.stop(start + 0.3);
-        } catch (_err) {
-          // Ignore
-        }
+        } catch (_err) {}
       });
     }
 
@@ -83,9 +76,7 @@
         gain.connect(ctx.destination);
         osc.start(now);
         osc.stop(now + 0.15);
-      } catch (_err) {
-        // Ignore
-      }
+      } catch (_err) {}
     }
   }
 
@@ -98,13 +89,13 @@
       this.items = [];
       this.rotation = 0;
       this.isSpinning = false;
-      this.logicalSize = canvas.width;
+      this.logicalSize = 400;
       this.configureDPI();
     }
 
     configureDPI() {
       const dpr = Math.min(global.devicePixelRatio || 1, 2);
-      const base = parseInt(this.canvas.getAttribute('width'), 10) || 340;
+      const base = parseInt(this.canvas.getAttribute('width'), 10) || 400;
       this.logicalSize = base;
       this.canvas.width = base * dpr;
       this.canvas.height = base * dpr;
@@ -131,13 +122,11 @@
       const radius = size / 2 - 12;
 
       ctx.clearRect(0, 0, size, size);
-
       if (!this.items.length) return;
 
       const count = this.items.length;
       const sliceAngle = TAU / count;
 
-      // Outer shadow rim
       ctx.save();
       ctx.beginPath();
       ctx.arc(cx, cy, radius + 3, 0, TAU);
@@ -157,11 +146,11 @@
         ctx.fillStyle = item.color;
         ctx.fill();
 
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 2.2;
         ctx.strokeStyle = '#181512';
         ctx.stroke();
 
-        // Slice Label (always upright & clear of the center hub)
+        // Upright slice label
         ctx.save();
         ctx.translate(cx, cy);
         const midAngle = (((start + sliceAngle / 2) % TAU) + TAU) % TAU;
@@ -169,28 +158,15 @@
         ctx.rotate(flipText ? midAngle + Math.PI : midAngle);
         ctx.textAlign = flipText ? 'left' : 'right';
         ctx.textBaseline = 'middle';
-        ctx.fillStyle = item.textColor || '#FFFDF8';
+        ctx.fillStyle = '#FFFDF8';
+        ctx.font = '800 20px "Kanit", "Noto Sans Thai", -apple-system, sans-serif';
 
-        const fontSize = count <= 2 ? 15 : count <= 6 ? 14 : 12;
-        ctx.font = `800 ${fontSize}px "Plus Jakarta Sans", sans-serif`;
-
-        const innerClearance = 38;
-        const outerMargin = 16;
-        const maxTextWidth = radius - innerClearance - outerMargin;
-        let label = String(item.label || '');
-        if (ctx.measureText(label).width > maxTextWidth) {
-          while (label.length > 3 && ctx.measureText(label + '…').width > maxTextWidth) {
-            label = label.slice(0, -1);
-          }
-          label = label.trim() + '…';
-        }
-
+        const outerMargin = 22;
         const xPos = flipText ? -(radius - outerMargin) : (radius - outerMargin);
-        ctx.fillText(label, xPos, 0);
+        ctx.fillText(String(item.label || ''), xPos, 0);
         ctx.restore();
       }
 
-      // Outer rim ring + brass studs
       ctx.beginPath();
       ctx.arc(cx, cy, radius, 0, TAU);
       ctx.lineWidth = 3;
@@ -202,7 +178,7 @@
         const px = cx + Math.cos(angle) * (radius - 2);
         const py = cy + Math.sin(angle) * (radius - 2);
         ctx.beginPath();
-        ctx.arc(px, py, 3, 0, TAU);
+        ctx.arc(px, py, 3.2, 0, TAU);
         ctx.fillStyle = '#FAF6EE';
         ctx.fill();
         ctx.lineWidth = 1.2;
@@ -213,43 +189,34 @@
 
     wobblePointer(strength) {
       if (!this.pointerEl) return;
-      this.pointerEl.style.transform = `translateX(-50%) rotate(${strength}deg)`;
+      this.pointerEl.style.transform = `rotate(${strength}deg)`;
       clearTimeout(this._wobbleTimer);
       this._wobbleTimer = setTimeout(() => {
-        if (this.pointerEl) {
-          this.pointerEl.style.transform = 'translateX(-50%) rotate(0deg)';
-        }
+        if (this.pointerEl) this.pointerEl.style.transform = 'rotate(0deg)';
       }, 65);
     }
 
     spin(options = {}) {
-      if (this.isSpinning || !this.items.length) {
-        return Promise.resolve(null);
-      }
-
+      if (this.isSpinning || !this.items.length) return Promise.resolve(null);
       this.isSpinning = true;
+
       const count = this.items.length;
       const sliceAngle = TAU / count;
-      const duration = options.duration || 4100;
+      const duration = options.duration || 4200;
 
       let targetIndex;
-      if (
-        typeof options.riggedIndex === 'number' &&
-        options.riggedIndex >= 0 &&
-        options.riggedIndex < count
-      ) {
-        targetIndex = options.riggedIndex;
+      if (typeof options.targetIndex === 'number' && options.targetIndex >= 0 && options.targetIndex < count) {
+        targetIndex = options.targetIndex;
       } else {
         targetIndex = Math.floor(Math.random() * count);
       }
 
-      // Land comfortably inside the target slice (18% - 82% of slice width)
-      const sliceOffset = 0.18 + Math.random() * 0.64;
+      const sliceOffset = 0.2 + Math.random() * 0.6;
       const targetRel = (targetIndex + sliceOffset) * sliceAngle;
       const desiredBase = (((POINTER_ANGLE - targetRel) % TAU) + TAU) % TAU;
       const currentMod = (((this.rotation % TAU) + TAU) % TAU);
       const deltaMod = ((desiredBase - currentMod) + TAU) % TAU;
-      const extraTurns = (6 + Math.floor(Math.random() * 3)) * TAU;
+      const extraTurns = (7 + Math.floor(Math.random() * 3)) * TAU;
 
       const startRotation = this.rotation;
       const finalRotation = startRotation + extraTurns + deltaMod;
@@ -260,7 +227,6 @@
         const frame = (now) => {
           const elapsed = now - startTime;
           const t = Math.min(elapsed / duration, 1);
-          // Quartic ease-out for natural wheel friction
           const eased = 1 - Math.pow(1 - t, 4);
           this.rotation = startRotation + (finalRotation - startRotation) * eased;
           this.draw();
@@ -269,9 +235,7 @@
           if (currentSlice !== lastSlice) {
             lastSlice = currentSlice;
             this.wobblePointer(-16);
-            if (this.soundFX) {
-              this.soundFX.tick(1 + (1 - t) * 0.25);
-            }
+            if (this.soundFX) this.soundFX.tick(1 + (1 - t) * 0.25);
           }
 
           if (t < 1) {
@@ -281,20 +245,13 @@
             this.draw();
             this.isSpinning = false;
             const landedIndex = this.getSliceAtRotation(this.rotation);
-            resolve({
-              index: landedIndex,
-              item: this.items[landedIndex]
-            });
+            resolve({ index: landedIndex, item: this.items[landedIndex] });
           }
         };
-
         requestAnimationFrame(frame);
       });
     }
   }
 
-  global.SquadWheel = {
-    SoundFX,
-    FateWheel
-  };
+  global.LuckySpinWheel = { SoundFX, FateWheel };
 })(window);
