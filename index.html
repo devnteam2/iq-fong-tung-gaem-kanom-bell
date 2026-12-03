@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Six — Who Is The Greatest? | Iq, Fong, Tung, Gaem, Kanom &amp; Bell</title>
+  <meta name="description" content="Official Squad Hall of Fame for Iq, Fong, Tung, Gaem, Kanom, and Bell. Discover who is the greatest, who is really good at what, spin the fate wheels, and settle the score." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,600&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Optional Admin Broadcast Ticker (hidden unless activated in Secret Admin Panel) -->
+  <div id="broadcast-banner" class="broadcast-banner" hidden>
+    <span class="broadcast-tag">OFFICIAL DECREE</span>
+    <span id="broadcast-text"></span>
+  </div>
+
+  <!-- Sticky Navigation -->
+  <header class="site-header" id="top-nav">
+    <div class="container header-inner">
+      <div class="brand-group">
+        <button
+          type="button"
+          class="brand-crest secret-node"
+          id="secret-nav-crest"
+          data-secret-target="nav-crest"
+          aria-label="The Six Squad Crest"
+          title="The Six"
+        >
+          <svg viewBox="0 0 36 36" width="28" height="28" aria-hidden="true">
+            <polygon points="18,2 32,10 32,26 18,34 4,26 4,10" fill="none" stroke="currentColor" stroke-width="2.2" />
+            <circle cx="18" cy="10" r="2.2" fill="#2457C5" />
+            <circle cx="25" cy="14" r="2.2" fill="#D94426" />
+            <circle cx="25" cy="22" r="2.2" fill="#1A7A58" />
+            <circle cx="18" cy="26" r="2.2" fill="#D98A16" />
+            <circle cx="11" cy="22" r="2.2" fill="#C43E5C" />
+            <circle cx="11" cy="14" r="2.2" fill="#146E78" />
+          </svg>
+        </button>
+        <a href="#greatest" class="brand-name">THE SIX</a>
+      </div>
+
+      <nav class="main-nav" aria-label="Primary navigation">
+        <a href="#greatest" class="nav-link">GOAT Board</a>
+        <a href="#roster" class="nav-link">Who's Good At What</a>
+        <a href="#versus" class="nav-link">Head-to-Head</a>
+        <a href="#minigames" class="nav-link">Fate Wheels</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" id="sound-toggle" class="icon-pill" aria-pressed="true" title="Toggle Arcade Sound">
+          <span class="sound-icon" aria-hidden="true">🔊</span>
+          <span class="sound-label">SFX On</span>
+        </button>
+        <button type="button" id="admin-reopen-btn" class="admin-key-btn" hidden title="Open Secret Admin Panel">
+          <span>🔑</span>
+          <span>Vault</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Section 1: Hero & GOAT Podium -->
+    <section id="greatest" class="section hero-section">
+      <div class="container">
+        <div class="hero-card">
+          <div class="hero-top-row">
+            <span class="eyebrow-text">IQ · FONG · TUNG · GAEM · KANOM · BELL</span>
+            <button
+              type="button"
+              class="archive-stamp secret-node"
+              id="secret-hero-stamp"
+              data-secret-target="hero-stamp"
+              aria-label="Squad Archive Edition Stamp"
+            >
+              EDITION 06 // HALL OF FAME
+            </button>
+          </div>
+
+          <div class="hero-grid">
+            <div class="hero-copy">
+              <h1>Who Is The Greatest?</h1>
+              <p class="hero-lead">
+                Six legends. Six wildly different skill trees. Explore the live GOAT standings,
+                inspect who actually carries at what, settle head-to-head debates, and spin the
+                fate wheels to decide who has to do the unthinkable.
+              </p>
+
+              <div class="category-lens-wrap">
+                <span class="lens-label">Rank By Category:</span>
+                <div class="lens-pills" id="category-pills" role="tablist" aria-label="Ranking categories">
+                  <button type="button" class="lens-pill active" data-category="overall">Overall GOAT</button>
+                  <button type="button" class="lens-pill" data-category="brain">Brain</button>
+                  <button type="button" class="lens-pill" data-category="clutch">Clutch</button>
+                  <button type="button" class="lens-pill" data-category="carry">Carry</button>
+                  <button type="button" class="lens-pill" data-category="vibes">Vibes</button>
+                  <button type="button" class="lens-pill" data-category="chaos">Chaos</button>
+                  <button type="button" class="lens-pill" data-category="luck">Luck</button>
+                </div>
+              </div>
+
+              <div class="hero-cta-row">
+                <a href="#minigames" class="btn btn-primary">Spin Fate Wheels</a>
+                <a href="#roster" class="btn btn-secondary">Inspect Specialties</a>
+              </div>
+            </div>
+
+            <!-- Live Podium Stage -->
+            <div class="podium-stage" aria-live="polite">
+              <div class="podium-header">
+                <span class="podium-title" id="podium-category-label">Overall GOAT Standings</span>
+                <span class="podium-rig-note" id="podium-status-note">Calculated from stats + votes</span>
+              </div>
+
+              <div class="podium-top3" id="podium-top3">
+                <!-- Populated by JS; #1 contains secret-podium-crown -->
+              </div>
+
+              <div class="podium-runners" id="podium-runners">
+                <!-- Ranks #4 - #6 populated by JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Who Is Really Good At What? -->
+    <section id="roster" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-title-row">
+            <button
+              type="button"
+              class="section-emblem secret-node"
+              id="secret-roster-glyph"
+              data-secret-target="roster-glyph"
+              aria-label="Squad Specialties Compass"
+            >
+              <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
+                <circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="2" />
+                <polygon points="16,5 19,13 27,16 19,19 16,27 13,19 5,16 13,13" fill="currentColor" />
+              </svg>
+            </button>
+            <div>
+              <h2>Who Is Really Good At What?</h2>
+              <p class="section-sub">Every legend owns a specialty. Tap any card for their radar chart, kryptonite, or cast a GOAT vote.</p>
+            </div>
+          </div>
+
+          <div class="roster-sort-bar">
+            <label for="roster-sort" class="sort-label">Sort:</label>
+            <select id="roster-sort" class="select-control">
+              <option value="rank">Current Rank</option>
+              <option value="alpha">Name (A–Z)</option>
+              <option value="votes">Most Squad Votes</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="specialty-spotlight" id="specialty-spotlight">
+          <!-- Populated dynamically: 6 badges showing who holds #1 in each skill -->
+        </div>
+
+        <div class="roster-grid" id="roster-grid">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Head-to-Head Duel -->
+    <section id="versus" class="section section-tinted">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Head-to-Head: Who Wins At What?</h2>
+            <p class="section-sub">Put any two squad members side by side to settle who actually comes out on top.</p>
+          </div>
+        </div>
+
+        <div class="versus-panel">
+          <div class="versus-controls">
+            <div class="fighter-picker">
+              <label for="fighter-a" class="picker-label">Contender A</label>
+              <select id="fighter-a" class="select-control large"></select>
+            </div>
+
+            <button type="button" id="swap-fighters-btn" class="swap-btn" title="Swap contenders" aria-label="Swap contenders">
+              ⇄
+            </button>
+
+            <div class="fighter-picker">
+              <label for="fighter-b" class="picker-label">Contender B</label>
+              <select id="fighter-b" class="select-control large"></select>
+            </div>
+          </div>
+
+          <div class="versus-body">
+            <div class="versus-radar-box">
+              <svg id="versus-radar-svg" viewBox="0 0 360 320" class="radar-svg" role="img" aria-label="Head-to-head skill comparison radar"></svg>
+              <div class="radar-legend" id="versus-legend"></div>
+            </div>
+
+            <div class="versus-breakdown">
+              <div class="versus-verdict" id="versus-verdict"></div>
+              <div class="versus-bars" id="versus-bars"></div>
+              <div class="scenario-box">
+                <div class="scenario-head">
+                  <span class="scenario-title">Quick Scenario Simulator</span>
+                  <button type="button" id="next-scenario-btn" class="btn btn-tiny">New Scenario</button>
+                </div>
+                <p id="scenario-prompt" class="scenario-prompt"></p>
+                <p id="scenario-result" class="scenario-result"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Minigames Arcade (Wheels & More) -->
+    <section id="minigames" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Minigames &amp; Fate Wheels</h2>
+            <p class="section-sub">Let pure spinning physics decide who will do this or that—or battle it out in sudden-death challenges.</p>
+          </div>
+
+          <div class="game-tabs" role="tablist" aria-label="Minigames">
+            <button type="button" class="game-tab active" data-game="wheels" role="tab" aria-selected="true">Fate Wheels</button>
+            <button type="button" class="game-tab" data-game="bracket" role="tab" aria-selected="false">GOAT Bracket</button>
+            <button type="button" class="game-tab" data-game="reflex" role="tab" aria-selected="false">Reflex Check</button>
+          </div>
+        </div>
+
+        <!-- Game 1: Fate Wheels (Who Will Do This or This Thing) -->
+        <div class="game-panel active" id="game-wheels">
+          <div class="wheel-toolbar">
+            <div class="mode-switch" role="group" aria-label="Wheel Mode">
+              <button type="button" class="mode-btn active" data-wheel-mode="tasks">Person + Dare Wheel</button>
+              <button type="button" class="mode-btn" data-wheel-mode="thisthat">Who Does This vs That?</button>
+            </div>
+
+            <div class="wheel-main-actions">
+              <button type="button" id="spin-both-btn" class="btn btn-primary">
+                Spin Both Wheels!
+                <span id="stealth-rig-dot" class="stealth-dot" hidden aria-hidden="true"></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Active Squad Filter Chips -->
+          <div class="wheel-roster-filter">
+            <span class="filter-caption">In the wheel right now:</span>
+            <div id="wheel-member-toggles" class="member-chips"></div>
+          </div>
+
+          <!-- Dual Wheel Stage -->
+          <div class="dual-wheel-stage">
+            <!-- Left Wheel: WHO -->
+            <div class="wheel-card">
+              <div class="wheel-card-head">
+                <h3>1. Who Gets Picked?</h3>
+                <button type="button" id="spin-person-btn" class="btn btn-secondary btn-sm">Spin Who</button>
+              </div>
+              <div class="wheel-canvas-wrap">
+                <div class="wheel-pointer" id="person-pointer" aria-hidden="true"></div>
+                <canvas id="person-wheel-canvas" width="360" height="360"></canvas>
+                <button
+                  type="button"
+                  class="wheel-hub-cap secret-node"
+                  id="secret-wheel-hub"
+                  data-secret-target="wheel-hub"
+                  aria-label="Person Wheel Center Axle"
+                ></button>
+              </div>
+              <p class="wheel-readout" id="person-wheel-result">Ready to spin</p>
+            </div>
+
+            <!-- Middle Divider Bolt (Secret Target #6) -->
+            <div class="wheel-bridge">
+              <button
+                type="button"
+                class="vs-bolt secret-node"
+                id="secret-vs-bolt"
+                data-secret-target="vs-bolt"
+                aria-label="Fate Connector Bolt"
+              >
+                <span id="bridge-symbol">⚡</span>
+              </button>
+              <span class="bridge-caption" id="bridge-caption">DOES</span>
+            </div>
+
+            <!-- Right Panel: Task Wheel OR This vs That Mode -->
+            <div class="wheel-card" id="task-wheel-card">
+              <div class="wheel-card-head">
+                <h3 id="right-wheel-title">2. Which Thing?</h3>
+                <button type="button" id="spin-task-btn" class="btn btn-secondary btn-sm">Spin Thing</button>
+              </div>
+
+              <!-- Tasks Wheel View -->
+              <div id="tasks-wheel-view">
+                <div class="wheel-canvas-wrap">
+                  <div class="wheel-pointer" id="task-pointer" aria-hidden="true"></div>
+                  <canvas id="task-wheel-canvas" width="360" height="360"></canvas>
+                  <div class="wheel-hub-cap passive" aria-hidden="true"></div>
+                </div>
+                <p class="wheel-readout" id="task-wheel-result">Ready to spin</p>
+
+                <details class="wheel-editor">
+                  <summary>Customize Tasks / Dares (<span id="task-count-badge">8</span>)</summary>
+                  <div class="editor-body">
+                    <form id="add-task-form" class="inline-form">
+                      <input type="text" id="new-task-input" placeholder="Add a new thing to do..." maxlength="48" required />
+                      <button type="submit" class="btn btn-tiny">Add</button>
+                    </form>
+                    <ul id="task-list-chips" class="task-chip-list"></ul>
+                    <button type="button" id="reset-tasks-btn" class="link-btn">Restore default dares</button>
+                  </div>
+                </details>
+              </div>
+
+              <!-- This vs That View -->
+              <div id="thisthat-view" hidden>
+                <div class="thisthat-inputs">
+                  <div class="tt-box option-a">
+                    <label for="option-a-input">Thing A</label>
+                    <input type="text" id="option-a-input" value="Pay for everyone's boba" maxlength="42" />
+                  </div>
+                  <div class="tt-or">OR</div>
+                  <div class="tt-box option-b">
+                    <label for="option-b-input">Thing B</label>
+                    <input type="text" id="option-b-input" value="Pick the restaurant &amp; walk first" maxlength="42" />
+                  </div>
+                </div>
+
+                <div class="tt-presets">
+                  <span class="preset-label">Quick Presets:</span>
+                  <button type="button" class="preset-chip" data-a="Pay the bill" data-b="Do 20 push-ups">Bill vs Push-ups</button>
+                  <button type="button" class="preset-chip" data-a="Truth" data-b="Dare">Truth vs Dare</button>
+                  <button type="button" class="preset-chip" data-a="Hotpot tonight" data-b="Korean BBQ tonight">Hotpot vs KBBQ</button>
+                  <button type="button" class="preset-chip" data-a="Play 1 more game" data-b="Go straight to sleep">1 More vs Sleep</button>
+                </div>
+
+                <div class="wheel-canvas-wrap compact">
+                  <div class="wheel-pointer" id="tt-pointer" aria-hidden="true"></div>
+                  <canvas id="tt-wheel-canvas" width="320" height="320"></canvas>
+                  <div class="wheel-hub-cap passive" aria-hidden="true"></div>
+                </div>
+                <p class="wheel-readout" id="tt-wheel-result">Spin to lock Thing A or Thing B</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Combined Fate Verdict + History -->
+          <div class="verdict-banner" id="fate-verdict-banner" aria-live="polite">
+            <span class="verdict-badge">FATE VERDICT</span>
+            <p class="verdict-sentence" id="fate-verdict-text">Spin the wheels to see who gets chosen and what they have to do!</p>
+          </div>
+
+          <div class="spin-history-card">
+            <div class="history-head">
+              <h4>Recent Spins</h4>
+              <button type="button" id="clear-history-btn" class="link-btn">Clear Log</button>
+            </div>
+            <ul id="spin-history-list" class="history-list">
+              <li class="history-empty">No spins yet—give the wheels a whirl!</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Game 2: GOAT Bracket -->
+        <div class="game-panel" id="game-bracket" hidden>
+          <div class="bracket-card">
+            <div class="bracket-head">
+              <div>
+                <h3>Sudden-Death GOAT Bracket</h3>
+                <p id="bracket-topic" class="bracket-topic">Topic: Who survives the longest in a horror movie?</p>
+              </div>
+              <button type="button" id="new-bracket-btn" class="btn btn-secondary btn-sm">New Tournament</button>
+            </div>
+
+            <div class="bracket-progress" id="bracket-progress">Round 1 of 5 · Quarterfinal</div>
+
+            <div class="bracket-arena" id="bracket-arena">
+              <!-- Populated dynamically -->
+            </div>
+
+            <div class="bracket-champion" id="bracket-champion" hidden>
+              <!-- Populated when tournament finishes -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Game 3: Reflex Check -->
+        <div class="game-panel" id="game-reflex" hidden>
+          <div class="reflex-layout">
+            <div class="reflex-card">
+              <div class="reflex-head">
+                <h3>Squad Reflex Crown Check</h3>
+                <div class="reflex-player-select">
+                  <label for="reflex-player">Playing as:</label>
+                  <select id="reflex-player" class="select-control"></select>
+                </div>
+              </div>
+
+              <button type="button" id="reflex-pad" class="reflex-pad state-idle">
+                <span class="reflex-status" id="reflex-status-title">Click to Start Test</span>
+                <span class="reflex-hint" id="reflex-status-hint">Wait for GREEN, then tap as fast as humanly possible.</span>
+              </button>
+
+              <div class="reflex-meta" id="reflex-last-result">Best personal time will appear on the Squad Reflex Board.</div>
+            </div>
+
+            <div class="reflex-board-card">
+              <div class="history-head">
+                <h4>Fastest Squad Reflexes</h4>
+                <button type="button" id="reset-reflex-btn" class="link-btn">Reset Times</button>
+              </div>
+              <ol id="reflex-leaderboard" class="reflex-board"></ol>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <strong>THE SIX ARCHIVE</strong>
+        <span>Iq · Fong · Tung · Gaem · Kanom · Bell</span>
+      </div>
+      <div class="footer-right">
+        <button
+          type="button"
+          class="footer-seal secret-node"
+          id="secret-footer-seal"
+          data-secret-target="footer-seal"
+          aria-label="Archive Build Seal"
+        >
+          SQUAD SEAL // 06
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Discreet 7-Pip Secret Tracker (hidden until 3+ unique secret targets are tapped) -->
+  <div id="secret-pips" class="secret-pips" hidden aria-hidden="true">
+    <span class="pip"></span>
+    <span class="pip"></span>
+    <span class="pip"></span>
+    <span class="pip"></span>
+    <span class="pip"></span>
+    <span class="pip"></span>
+    <span class="pip"></span>
+  </div>
+
+  <!-- Member Deep-Dive Modal -->
+  <div id="member-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-member-name">
+    <div class="modal-card">
+      <button type="button" class="modal-close" id="close-member-modal" aria-label="Close member details">&times;</button>
+      <div id="member-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- SECRET ADMIN PANEL (Only unlocked after tapping 7 different secret things) -->
+  <div id="admin-panel" class="modal-backdrop admin-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="admin-panel-title">
+    <div class="admin-drawer">
+      <div class="admin-header">
+        <div>
+          <span class="admin-clearance-tag">CLEARANCE 7/7 VERIFIED</span>
+          <h2 id="admin-panel-title">Secret Squad Control Vault</h2>
+        </div>
+        <div class="admin-head-btns">
+          <button type="button" id="admin-lock-btn" class="btn btn-tiny btn-danger-outline" title="Re-lock the 7-tap puzzle">Lock &amp; Hide</button>
+          <button type="button" id="admin-close-btn" class="modal-close" aria-label="Minimize Admin Panel">&times;</button>
+        </div>
+      </div>
+
+      <div class="admin-tabs" role="tablist">
+        <button type="button" class="admin-tab active" data-admin-tab="rig">Rig Wheels &amp; GOAT</button>
+        <button type="button" class="admin-tab" data-admin-tab="profiles">Edit Squad Stats</button>
+        <button type="button" class="admin-tab" data-admin-tab="chaos">Broadcast &amp; Data</button>
+      </div>
+
+      <div class="admin-body">
+        <!-- Admin Tab 1: Rigging -->
+        <div class="admin-pane active" id="admin-pane-rig">
+          <div class="admin-group">
+            <h3>1. Rig "Who Is The Greatest?" Crown</h3>
+            <p class="admin-help">Secretly force anyone onto the #1 GOAT throne—or keep fair math and add secret bonus points.</p>
+            <div class="admin-form-grid">
+              <label>
+                Crown Override Mode
+                <select id="admin-force-goat" class="select-control">
+                  <option value="">Fair Calculation (No Override)</option>
+                </select>
+              </label>
+              <label>
+                Custom Throne Decree (optional)
+                <input type="text" id="admin-goat-decree" placeholder="e.g. Undisputed Champion by Destiny" maxlength="60" />
+              </label>
+            </div>
+          </div>
+
+          <div class="admin-group">
+            <h3>2. Rig "Who Will Do This or That?" Wheels</h3>
+            <p class="admin-help">The wheel will spin with 100% realistic physics and smoothly land right on your chosen target.</p>
+            <div class="admin-form-grid">
+              <label>
+                Secret Person Target
+                <select id="admin-rig-person" class="select-control">
+                  <option value="">Fair Random Spin</option>
+                </select>
+              </label>
+              <label>
+                Secret Thing / Task Target
+                <select id="admin-rig-task" class="select-control">
+                  <option value="">Fair Random Spin</option>
+                </select>
+              </label>
+              <label>
+                Secret "This vs That" Outcome
+                <select id="admin-rig-thisthat" class="select-control">
+                  <option value="">Fair 50/50 Spin</option>
+                  <option value="0">Force Thing A</option>
+                  <option value="1">Force Thing B</option>
+                </select>
+              </label>
+              <label class="checkbox-row">
+                <input type="checkbox" id="admin-autoclear-rig" checked />
+                <span>Auto-clear wheel rig after 1 spin (stealth mode)</span>
+              </label>
+              <label class="checkbox-row">
+                <input type="checkbox" id="admin-stealth-dot" checked />
+                <span>Show tiny 4px armed pixel on Spin button</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Admin Tab 2: Edit Profiles -->
+        <div class="admin-pane" id="admin-pane-profiles" hidden>
+          <div class="admin-group">
+            <div class="admin-profile-select-row">
+              <label for="admin-edit-member">Editing Member:</label>
+              <select id="admin-edit-member" class="select-control"></select>
+            </div>
+
+            <div class="admin-form-grid">
+              <label>
+                Epithet / Nickname
+                <input type="text" id="admin-edit-epithet" maxlength="40" />
+              </label>
+              <label>
+                Tagline Quote
+                <input type="text" id="admin-edit-tagline" maxlength="90" />
+              </label>
+              <label>
+                Really Good At (comma-separated, 3 items)
+                <input type="text" id="admin-edit-strengths" maxlength="100" />
+              </label>
+              <label>
+                Kryptonite (weakness)
+                <input type="text" id="admin-edit-weakness" maxlength="70" />
+              </label>
+              <label>
+                Secret GOAT Bonus Points (-50 to +100)
+                <input type="number" id="admin-edit-bonus" min="-50" max="100" step="1" />
+              </label>
+            </div>
+
+            <div class="admin-sliders" id="admin-skill-sliders"></div>
+          </div>
+        </div>
+
+        <!-- Admin Tab 3: Broadcast & Data -->
+        <div class="admin-pane" id="admin-pane-chaos" hidden>
+          <div class="admin-group">
+            <h3>Broadcast Ticker &amp; Effects</h3>
+            <div class="admin-form-grid">
+              <label>
+                Top Banner Announcement (leave blank to hide)
+                <input type="text" id="admin-broadcast-input" placeholder="e.g. Emergency Decree: Kanom must buy boba." maxlength="100" />
+              </label>
+            </div>
+            <div class="admin-action-row">
+              <button type="button" id="admin-confetti-btn" class="btn btn-primary btn-sm">Launch Confetti Cannon</button>
+              <button type="button" id="admin-clear-votes-btn" class="btn btn-secondary btn-sm">Zero Out All Votes</button>
+            </div>
+          </div>
+
+          <div class="admin-group">
+            <h3>Export / Reset Squad State</h3>
+            <textarea id="admin-json-box" class="admin-json" rows="5" spellcheck="false" aria-label="Squad configuration JSON"></textarea>
+            <div class="admin-action-row">
+              <button type="button" id="admin-export-btn" class="btn btn-secondary btn-sm">Refresh JSON</button>
+              <button type="button" id="admin-import-btn" class="btn btn-secondary btn-sm">Apply JSON</button>
+              <button type="button" id="admin-reset-all-btn" class="btn btn-danger-outline btn-sm">Factory Reset</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="wheel.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
